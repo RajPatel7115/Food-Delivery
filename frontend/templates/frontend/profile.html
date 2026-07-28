@@ -1,0 +1,196 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Profile | FoodDelivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-container {
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .profile-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    .avatar {
+        width: 120px;
+        height: 120px;
+        background: var(--gradient-primary);
+        color: white;
+        border-radius: 50%;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 4rem;
+        margin-bottom: 20px;
+        box-shadow: 0 10px 25px rgba(255, 107, 53, 0.3);
+    }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    .stat-card {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: var(--radius-md);
+        padding: 25px 20px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+    }
+    .stat-number {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: var(--primary);
+        margin-bottom: 5px;
+    }
+    .stat-label {
+        font-size: 0.85rem;
+        color: var(--text-medium);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+    }
+
+    .profile-card {
+        padding: 35px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(255, 107, 53, 0.08);
+    }
+    .info-group {
+        margin-bottom: 20px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .info-group:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+    .info-label {
+        font-size: 0.8rem;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 8px;
+        font-weight: 700;
+    }
+    .info-value {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 40px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in profile-container" id="profileContent" style="display: none;">
+    <div class="profile-header">
+        <div class="avatar"><i class="fas fa-user"></i></div>
+        <h1 id="displayName">Loading...</h1>
+        <p style="color: var(--text-medium);" id="displayUsername">@loading</p>
+    </div>
+
+    <!-- Order Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="statTotal">0</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statPending" style="color: #F59E0B;">0</div>
+            <div class="stat-label">Pending</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="statCompleted" style="color: var(--success);">0</div>
+            <div class="stat-label">Completed</div>
+        </div>
+    </div>
+
+    <!-- Personal Information -->
+    <div class="glass-card profile-card">
+        <h3 style="margin-bottom: 20px; color: var(--primary-dark);"><i class="fas fa-id-card"></i> Personal Information</h3>
+        
+        <div class="info-group">
+            <div class="info-label">Full Name</div>
+            <div class="info-value" id="infoFullName">-</div>
+        </div>
+        <div class="info-group">
+            <div class="info-label">Email Address</div>
+            <div class="info-value" id="infoEmail">-</div>
+        </div>
+        <div class="info-group">
+            <div class="info-label">Date Joined</div>
+            <div class="info-value" id="infoDateJoined">-</div>
+        </div>
+    </div>
+    
+    <div class="action-buttons">
+        <button class="btn btn-primary" onclick="showToast('Edit profile feature coming soon!', 'success')">
+            <i class="fas fa-edit"></i> Edit Profile
+        </button>
+        <button class="btn btn-outline" onclick="showToast('Change password feature coming soon!', 'success')">
+            <i class="fas fa-key"></i> Change Password
+        </button>
+        <button class="btn btn-danger" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+    </div>
+</div>
+
+<div id="loadingIndicator" style="text-align: center; padding: 50px;">
+    <div class="spinner" style="border-top-color: var(--primary); width: 40px; height: 40px;"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', async () => {
+        if (!isAuthenticated()) {
+            window.location.href = '/login/';
+            return;
+        }
+
+        try {
+            // Fetch User Details
+            const user = await apiFetch('me/');
+            
+            const fullName = `${user.first_name} ${user.last_name}`.trim() || user.username;
+            document.getElementById('displayName').textContent = fullName;
+            document.getElementById('displayUsername').textContent = `@${user.username}`;
+            document.getElementById('infoFullName').textContent = fullName;
+            document.getElementById('infoEmail').textContent = user.email || 'Not provided';
+            document.getElementById('infoDateJoined').textContent = new Date(user.date_joined).toLocaleDateString();
+
+            // Fetch Order Statistics
+            const ordersData = await apiFetch('orders/');
+            const orders = ordersData.results || ordersData;
+            
+            const total = orders.length;
+            const pending = orders.filter(o => o.status === 'pending').length;
+            const completed = orders.filter(o => o.status === 'delivered').length;
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statPending').textContent = pending;
+            document.getElementById('statCompleted').textContent = completed;
+
+            // Show content
+            document.getElementById('loadingIndicator').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+
+        } catch (error) {
+            showToast('Failed to load profile data', 'error');
+            document.getElementById('loadingIndicator').innerHTML = '<p style="color: red;">Error loading profile. Please try logging in again.</p>';
+        }
+    });
+</script>
+{% endblock %}

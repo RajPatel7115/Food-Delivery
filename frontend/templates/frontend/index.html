@@ -1,0 +1,179 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Home | FoodDelivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero {
+        display: flex;
+        align-items: center;
+        gap: 40px;
+        margin-bottom: 80px;
+        padding: 40px 0;
+    }
+    .hero-content {
+        flex: 1.2;
+    }
+    .hero-title {
+        font-size: 4rem;
+        font-weight: 900;
+        line-height: 1.15;
+        margin-bottom: 25px;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.03em;
+    }
+    .hero-subtitle {
+        font-size: 1.25rem;
+        color: var(--text-medium);
+        margin-bottom: 40px;
+        line-height: 1.7;
+    }
+    .hero-image {
+        flex: 0.8;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+    }
+    .hero-img-circle {
+        width: 350px;
+        height: 350px;
+        border-radius: 50%;
+        background: rgba(17, 24, 39, 0.6);
+        border: 2px solid rgba(255, 107, 53, 0.2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 130px;
+        box-shadow: 0 20px 50px rgba(249, 115, 22, 0.15);
+        animation: float 6s ease-in-out infinite;
+        position: relative;
+    }
+    .hero-img-circle::before {
+        content: '';
+        position: absolute;
+        width: 110%;
+        height: 110%;
+        border-radius: 50%;
+        border: 1px dashed rgba(255, 255, 255, 0.15);
+        animation: rotate 20s linear infinite;
+    }
+    @keyframes float {
+        0% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-15px) rotate(3deg); }
+        100% { transform: translateY(0px) rotate(0deg); }
+    }
+    @keyframes rotate {
+        100% { transform: rotate(360deg); }
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 50px;
+        color: var(--text-dark);
+        letter-spacing: -0.02em;
+    }
+    
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 80px;
+    }
+    .feature-card {
+        text-align: center;
+        padding: 50px 30px;
+    }
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        background: rgba(249, 115, 22, 0.1);
+        color: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 2rem;
+        margin: 0 auto 25px;
+        transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        border: 1px solid rgba(249, 115, 22, 0.2);
+    }
+    .feature-card:hover .feature-icon {
+        background: var(--gradient-primary);
+        color: white;
+        transform: scale(1.1) rotate(10deg);
+        border-color: transparent;
+        box-shadow: 0 10px 25px rgba(255, 107, 53, 0.4);
+    }
+    
+    .cta-section {
+        background: linear-gradient(135deg, rgba(26, 17, 16, 0.8) 0%, rgba(17, 24, 39, 0.8) 100%);
+        border: 1px solid rgba(255, 107, 53, 0.2);
+        border-radius: var(--radius-lg);
+        padding: 70px 40px;
+        text-align: center;
+        color: white;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+        position: relative;
+        overflow: hidden;
+    }
+    .cta-section::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 107, 53, 0.05) 0%, transparent 60%);
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <div class="hero-content">
+        <div class="badge badge-primary" style="margin-bottom: 15px; display: inline-block;">🚀 Handcrafted Gourmet Delivery</div>
+        <h1 class="hero-title">Gourmet Flavors,<br>Delivered Daily.</h1>
+        <p class="hero-subtitle">ZestyBites brings you artisanal creations and culinary classics straight to your doorstep. Satisfy your cravings with premium local ingredients and quick, reliable delivery.</p>
+        <div style="display: flex; gap: 15px;">
+            <a href="/categories/" class="btn btn-primary" style="padding: 14px 30px; font-size: 1.1rem;">Explore Menu <i class="fas fa-arrow-right"></i></a>
+            <a href="/register/" class="btn btn-outline" style="padding: 14px 30px; font-size: 1.1rem; border-width: 2px;">Join ZestyBites</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <div class="hero-img-circle">
+            🔥
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title">What Sets ZestyBites Apart?</h2>
+<div class="features-grid">
+    <div class="glass-card feature-card">
+        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+        <h3>Speedy Courier</h3>
+        <p style="color: var(--text-medium); margin-top: 10px;">Our smart routing and direct dispatch algorithms ensure your gourmet meals reach you in record time.</p>
+    </div>
+    <div class="glass-card feature-card">
+        <div class="feature-icon"><i class="fas fa-utensils"></i></div>
+        <h3>Culinary Artistry</h3>
+        <p style="color: var(--text-medium); margin-top: 10px;">We collaborate exclusively with certified culinary experts and top-rated local kitchens.</p>
+    </div>
+    <div class="glass-card feature-card">
+        <div class="feature-icon"><i class="fas fa-map-marked-alt"></i></div>
+        <h3>Real-Time Dispatch</h3>
+        <p style="color: var(--text-medium); margin-top: 10px;">Follow your delivery route in real-time, from the flame grill straight to your dining room table.</p>
+    </div>
+</div>
+
+<div class="cta-section">
+    <h2 style="font-size: 2.5rem; margin-bottom: 20px;">Start Your Culinary Journey</h2>
+    <p style="font-size: 1.1rem; opacity: 0.9; margin-bottom: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">Join our food-loving community today and enjoy fresh, high-quality meals curated just for you. Sign up takes less than a minute.</p>
+    <a href="/register/" class="btn btn-primary" style="padding: 14px 40px; font-size: 1.1rem; font-weight: 700;">Get Started Now</a>
+</div>
+{% endblock %}

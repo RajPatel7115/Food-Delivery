@@ -1,0 +1,237 @@
+{% extends 'frontend/base.html' %}
+
+{% block title %}Menu | FoodDelivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 35px;
+    }
+    .filters-bar {
+        background: rgba(17, 24, 39, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        padding: 18px 24px;
+        border-radius: var(--radius-md);
+        margin-bottom: 40px;
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        box-shadow: var(--shadow-sm);
+    }
+    .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 30px;
+    }
+    .menu-card {
+        padding: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255, 107, 53, 0.08);
+    }
+    .menu-img {
+        height: 180px;
+        background: linear-gradient(135deg, rgba(255, 107, 53, 0.05) 0%, rgba(232, 27, 75, 0.05) 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 4.5rem;
+        position: relative;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .menu-details {
+        padding: 24px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .menu-title {
+        font-size: 1.35rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        letter-spacing: -0.01em;
+    }
+    .menu-cat {
+        font-size: 0.8rem;
+        color: var(--primary-light);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+    .menu-desc {
+        font-size: 0.95rem;
+        color: var(--text-medium);
+        margin-bottom: 25px;
+        line-height: 1.6;
+        flex: 1;
+    }
+    .menu-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .menu-price {
+        font-size: 1.6rem;
+        font-weight: 800;
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="page-header">
+        <div>
+            <h1>Our Menu</h1>
+            <p style="color: var(--text-medium);">Discover our delicious selection of meals.</p>
+        </div>
+    </div>
+
+    <div class="filters-bar">
+        <input type="text" id="searchInput" class="form-control" placeholder="Search menu..." style="flex: 1;">
+        <select id="categoryFilter" class="form-control" style="width: 200px;">
+            <option value="">All Categories</option>
+        </select>
+    </div>
+
+    <div id="loader" style="text-align: center; padding: 50px;">
+        <div class="spinner" style="border-top-color: var(--primary); width: 40px; height: 40px; border-width: 4px;"></div>
+    </div>
+
+    <div class="menu-grid" id="menuGrid" style="display: none;">
+        <!-- Items injected here -->
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let allItems = [];
+    let allCategories = [];
+    
+    // Emoji mapping for food images
+    const foodEmojis = ['🍔', '🍕', '🥗', '🍝', '🍣', '🌮', '🥪', '🥩', '🍰', '☕'];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+        try {
+            // Check URL for category filter
+            const urlParams = new URLSearchParams(window.location.search);
+            const categoryParam = urlParams.get('category');
+
+            const [itemsData, catsData] = await Promise.all([
+                apiFetch('menu-items/'),
+                apiFetch('categories/')
+            ]);
+
+            allItems = itemsData.results || itemsData;
+            allCategories = catsData.results || catsData;
+
+            // Populate category filter
+            const catSelect = document.getElementById('categoryFilter');
+            allCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat.id;
+                opt.textContent = cat.name;
+                catSelect.appendChild(opt);
+            });
+
+            if (categoryParam) {
+                catSelect.value = categoryParam;
+            }
+
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('menuGrid').style.display = 'grid';
+            
+            filterAndRender();
+
+        } catch (error) {
+            showToast('Failed to load menu items', 'error');
+        }
+
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', filterAndRender);
+        document.getElementById('categoryFilter').addEventListener('change', filterAndRender);
+    });
+
+    function filterAndRender() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+        const catFilter = document.getElementById('categoryFilter').value;
+
+        let filtered = allItems;
+        if (searchTerm) {
+            filtered = filtered.filter(item => item.name.toLowerCase().includes(searchTerm) || item.description.toLowerCase().includes(searchTerm));
+        }
+        if (catFilter) {
+            filtered = filtered.filter(item => item.category == catFilter);
+        }
+
+        renderItems(filtered);
+    }
+
+    function renderItems(items) {
+        const grid = document.getElementById('menuGrid');
+        if (items.length === 0) {
+            grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-medium);">No menu items found.</div>';
+            return;
+        }
+
+        const imageMap = {
+            'Gourmet Burgers': 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=80',
+            'Artisanal Pizzas': 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=600&q=80',
+            'Fresh Sushi & Bowls': 'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=600&q=80',
+            'Organic Bowls & Greens': 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=600&q=80',
+            'Decadent Desserts': 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?auto=format&fit=crop&w=600&q=80',
+            'Crafted Beverages': 'https://images.unsplash.com/photo-1497515114629-f71d768fd07c?auto=format&fit=crop&w=600&q=80'
+        };
+
+        grid.innerHTML = items.map((item, idx) => {
+            const cat = allCategories.find(c => c.id === item.category);
+            const catName = cat ? cat.name : 'Uncategorized';
+            const imgUrl = imageMap[catName] || 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=600&q=80';
+            const badge = item.is_available 
+                ? '<span class="badge badge-success" style="position: absolute; top: 15px; right: 15px;">Available</span>'
+                : '<span class="badge badge-warning" style="position: absolute; top: 15px; right: 15px;">Sold Out</span>';
+
+            return `
+                <div class="glass-card menu-card">
+                    <div class="menu-img" style="background-image: url('${imgUrl}'); background-size: cover; background-position: center;">
+                        ${badge}
+                    </div>
+                    <div class="menu-details">
+                        <div class="menu-cat">${catName}</div>
+                        <h3 class="menu-title">${item.name}</h3>
+                        <p class="menu-desc">${item.description}</p>
+                        <div class="menu-footer">
+                            <div class="menu-price">₹${item.price}</div>
+                            <button class="btn btn-primary" onclick="addToOrder(${item.id})" ${!item.is_available ? 'disabled style="opacity: 0.5;"' : ''}>
+                                <i class="fas fa-plus"></i> Add
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function addToOrder(id) {
+        if (!isAuthenticated()) {
+            showToast('Please login to place orders.', 'warning');
+            setTimeout(() => window.location.href = '/login/', 1500);
+            return;
+        }
+        // Simplified cart experience: redirect to orders with pre-filled item
+        window.location.href = `/orders/?add=${id}`;
+    }
+</script>
+{% endblock %}

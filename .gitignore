@@ -1,0 +1,54 @@
+# ====================================================
+# Environment & Secrets Configuration
+# ====================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# ====================================================
+# Database & Media Storage
+# ====================================================
+*.sqlite3
+*.db
+db.sqlite3
+media/
+staticfiles/
+
+# ====================================================
+# Virtual Environments & Packages
+# ====================================================
+env/
+venv/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ====================================================
+# Python Caches & Build Artifacts
+# ====================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+.eggs/
+.coverage
+htmlcov/
+
+# ====================================================
+# IDE & System Files
+# ====================================================
+.idea/
+.vscode/
+*.swp
+*.swo
+*.log
+.DS_Store
+Thumbs.db
